@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkLog</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body {
+      font-family: "Courier New", monospace;
+      background: #f4e1c1;
+      color: #2b2b2b;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #5b3921;
+      color: white;
+      padding: 1rem;
+      font-size: 1.5rem;
+    }
+    #datetime {
+      margin: 1rem;
+      font-size: 1.2rem;
+    }
+    button {
+      width: 90%;
+      max-width: 400px;
+      margin: 10px auto;
+      display: block;
+      padding: 15px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      cursor: pointer;
+      font-family: "Courier New", monospace;
+    }
+    #inicio { background: green; }
+    #fin { background: red; }
+    #manual { background: orange; }
+    #horario { background: gray; }
+    #resumen { background: black; }
+    #resumenOptions, #resumenOutput { margin: 10px; padding: 10px; border: 1px solid #000; background: #fff8dc; display: none; }
+    #alerta { background: yellow; color: red; padding: 1rem; margin: 1rem; display: none; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>📒 WorkLog</header>
+  <div id="datetime"></div>
+  <div id="alerta">⚠️ Aviso</div>
+
+  <button id="inicio">⌛ INICIO JORNADA</button>
+  <button id="fin">⌛ FIN JORNADA</button>
+  <button id="manual">✏️ MANUAL</button>
+  <button id="horario">📆 HORARIO</button>
+  <button id="resumen">📈 RESUMEN</button>
+
+  <div id="resumenOptions">
+    <button onclick="mostrarResumen('diario')">📅 Diario</button>
+    <button onclick="mostrarResumen('semanal')">📅 Semanal</button>
+    <button onclick="mostrarResumen('mensual')">📅 Mensual</button>
+  </div>
+  <div id="resumenOutput"></div>
+
+  <script>
+    // ⏰ Mostrar fecha y hora en tiempo real
+    function updateDateTime() {
+      document.getElementById("datetime").innerText = new Date().toLocaleString();
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    // Almacenamiento local
+    let registros = JSON.parse(localStorage.getItem("registros")) || [];
+
+    // Inicio jornada
+    document.getElementById("inicio").onclick = () => {
+      if (confirm("¿Desea iniciar su jornada ahora?")) {
+        let hora = new Date().toLocaleString();
+        registros.push({ tipo: "inicio", hora });
+        localStorage.setItem("registros", JSON.stringify(registros));
+        document.getElementById("inicio").innerText = "⌛ INICIO: " + hora;
+        setTimeout(() => { document.getElementById("inicio").innerText = "⌛ INICIO JORNADA"; }, 7200000);
+      }
+    };
+
+    // Fin jornada
+    document.getElementById("fin").onclick = () => {
+      if (confirm("¿Desea finalizar su jornada ahora?")) {
+        let hora = new Date().toLocaleString();
+        registros.push({ tipo: "fin", hora });
+        localStorage.setItem("registros", JSON.stringify(registros));
+        document.getElementById("fin").innerText = "⌛ FIN: " + hora;
+        setTimeout(() => { document.getElementById("fin").innerText = "⌛ FIN JORNADA"; }, 7200000);
+      }
+    };
+
+    // Manual
+    document.getElementById("manual").onclick = () => {
+      let inicio = prompt("Introduce fecha y hora de INICIO (ej: 2025-08-28 08:00)");
+      let fin = prompt("Introduce fecha y hora de FIN (ej: 2025-08-28 17:00)");
+      if (inicio && fin) {
+        registros.push({ tipo: "manual", inicio, fin });
+        localStorage.setItem("registros", JSON.stringify(registros));
+      }
+    };
+
+    // Horario
+    document.getElementById("horario").onclick = () => {
+      alert("Aquí configurarías tus días y horas laborales con un checklist (simulación).");
+    };
+
+    // Resumen
+    document.getElementById("resumen").onclick = () => {
+      document.getElementById("resumenOptions").style.display = "block";
+    };
+
+    function mostrarResumen(tipo) {
+      let salida = "<h3>Resumen " + tipo + "</h3>";
+      registros.forEach(r => {
+        salida += "<p>" + JSON.stringify(r) + "</p>";
+      });
+      document.getElementById("resumenOutput").innerHTML = salida;
+      document.getElementById("resumenOutput").style.display = "block";
+    }
+  </script>
+  <script src="sw.js"></script>
+</body>
+</html>
